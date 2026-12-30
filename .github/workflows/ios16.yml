@@ -1,0 +1,31 @@
+name: iOS 16 arm64 WebKit preflight
+on:
+  push:
+    branches: [ci/ios16-arm64]
+    paths: ['.github/workflows/ios16.yml', 'ci/preflight.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wtf:
+    runs-on: macos-15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - safari: '16.6'
+            rev: fa74de80a6ace9cefdc975851bd12480850beab1
+          - safari: '17.0'
+            rev: ebecfd8330eb8a467e4a0e037d4d5cc7a3a9a8ef
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash ci/preflight.sh '${{ matrix.safari }}' '${{ matrix.rev }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics-${{ matrix.safari }}-arm64
+          path: report/
+          retention-days: 7
